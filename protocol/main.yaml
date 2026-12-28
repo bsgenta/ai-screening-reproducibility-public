@@ -1,0 +1,322 @@
+# The main study. Three review questions, each screened by Elicit in two
+# periods ten days apart.
+#
+# In each period, each question is sent ten times. Every one of those ten
+# requests is a different version of the same request: all the words are the
+# same, and a version keeps or drops the final punctuation mark of the
+# question and of each criterion. The pilot showed that Elicit replays its
+# stored answer to a request it has seen, and judges afresh when one
+# character of the question or of a criterion changes. So each version gets a
+# fresh judgment, and nobody can say that two versions ask different things.
+#
+# The order of the versions is fixed by each arm's seed. A batch takes
+# versions that have never been sent, in that order, and it is balanced on the
+# question mark: of ten runs, five keep the question mark and five drop it.
+# The reason is a finding of the pilot. For question 1, the four versions that
+# dropped the question mark included 96 papers on average and the ten that
+# kept it 88. If that difference is real, two periods with different numbers
+# of each kind would differ for a reason that has nothing to do with time.
+# To see which versions a batch will send: python scripts/07_list_versions.py
+#
+#
+# Period A (Monday 16 November 2026):
+#
+#     python scripts/01_run_batch.py --config protocol/main.yaml --arm q1_ageing   --runs 10 --label main-A --confirm-spend
+#     python scripts/01_run_batch.py --config protocol/main.yaml --arm q2_policing --runs 10 --label main-A --confirm-spend
+#     python scripts/01_run_batch.py --config protocol/main.yaml --arm q3_psa      --runs 10 --label main-A --confirm-spend
+#
+# Period B (Thursday 26 November 2026, ten days later): the same three lines
+# with `--label main-B`, and then period A's versions again, to see whether
+# Elicit still replays them:
+#
+#     python scripts/01_run_batch.py --config protocol/main.yaml --arm q1_ageing   --resend main-A --label main-A-again --confirm-spend
+#     (and the same for q2_policing and q3_psa)
+
+study: ai-screening-reproducibility
+phase: main
+
+limits:
+  max_runs_per_invocation: 12
+  # A batch stops if Elicit reports more extra-usage spend than this (US dollars).
+  # 750 is the limit the Elicit account showed on 15 November 2026. (It was 250
+  # until the author raised it that day.)
+  stop_if_extra_usage_spent_usd_above: 750
+
+timing:
+  min_request_interval_s: 1.5   # Elicit allows 100 requests per minute; this stays far below
+  pause_between_runs_s: 20
+  poll_interval_s: 45
+  max_wait_min: 120
+  export_settle_s: 60
+  export_attempts: 8
+
+# How to read Elicit's result files. The same for every question.
+x-export: &export
+  columns:
+    decision: Screening judgement
+    score: "Relevance rating (0-5)"
+    elicit_id: Paper ID
+    doi: DOI
+    title: Title
+    year: Year
+  decision_map:
+    Include: 1
+    Exclude: 0
+  candidate_columns:
+    elicit_id: Paper ID
+    doi: DOI
+    title: Title
+    year: Year
+
+
+# =============================================================================
+# QUESTION 1. Smart living environments and ageing in place.
+#
+# Signed off on 12 November 2026 and used throughout the pilot. The question
+# follows Bernard et al. (2025). The criteria ask of original studies what
+# Box 2 of the protocol of Tannou et al. (BMJ Open 2022;12:e054235) asked of
+# reviews. PubMed returned 479 results for the search on 12 November 2026.
+# Nothing here differs from protocol/pilot.yaml.
+# =============================================================================
+x-q1-question: &q1_question >-
+  What is the effectiveness of smart living environments in supporting ageing in place?
+
+x-q1-search: &q1_search >-
+  ("smart home*"[tiab] OR "smart living"[tiab] OR "ambient assisted living"[tiab]
+  OR "home automation"[tiab] OR domotic*[tiab] OR "intelligent home*"[tiab]
+  OR "smart environment*"[tiab])
+  AND (aged[mh] OR "older adult*"[tiab] OR "older people"[tiab] OR elderly[tiab]
+  OR senior*[tiab] OR "aging in place"[tiab] OR "ageing in place"[tiab])
+  AND 2005:2021[dp]
+
+x-q1-criteria: &q1_criteria
+  - name: Original study
+    instructions: >-
+      Include original studies that report data collected from or about human participants,
+      whatever the design (for example randomised trials, non-randomised comparisons, cohort
+      studies, before-and-after studies, pilot and feasibility studies, qualitative studies).
+      Exclude literature reviews of any kind, study protocols, editorials, commentaries, and
+      technical papers that report no data from participants.
+  - name: Older adults living at home
+    instructions: >-
+      The study concerns adults aged 65 or over who live in their own homes in the community.
+      Exclude studies conducted only in nursing homes, hospitals or other care institutions.
+  - name: Unobtrusive smart living environment
+    instructions: >-
+      The study evaluates sensor-based home technology that monitors everyday behaviour without
+      the person having to wear or operate a device, and that shares information with the person
+      or with caregivers. Exclude studies of wearables, smartphones or camera-based systems only,
+      and studies limited to medical monitoring of one disease such as diabetes or
+      cardiovascular disease.
+  - name: Assesses effectiveness
+    instructions: >-
+      The study assesses how effective the technology is in supporting older adults to remain
+      at home, through health, functional, safety or caregiver outcomes. Exclude studies that
+      address only acceptability or ethics.
+  - name: Language and date
+    instructions: >-
+      The study is written in English or French and was published between 2005 and 2021.
+
+
+# =============================================================================
+# QUESTION 2. Hot spots policing.
+#
+# The question is yours. The criteria are adapted from the eligibility section
+# of Braga, Turchan, Papachristos and Hureau (2019), "Hot spots policing and
+# crime reduction", Journal of Experimental Criminology 15:289-311.
+#
+# Where the criteria differ from the review:
+#   - Date and setting are narrower, at your instruction. The review covers
+#     studies up to early 2017, from any year and any country.
+#   - The sentences beginning "Exclude" in criteria 3 and 4 were added by
+#     Claude. The review states only what is eligible. Delete them if you
+#     would rather stay with the review's text.
+#
+# The search. PubMed does not index the main criminology journals, so this
+# question is searched in Elicit's own collection, by keyword. The terms are
+# the eleven search terms the review reports, with these adjustments:
+#   - Each term must appear in the title. Searched anywhere in the record, the
+#     same terms bring in 1,345 papers for 2010 to 2020, and one search
+#     returns at most 500. In the title they bring in about 350, so the whole
+#     list comes back and nothing is cut off.
+#   - The six terms the review combined with "police" are combined with
+#     police or policing, which may appear anywhere in the record.
+#   - "Crackdowns" is combined with police or policing too. On its own it
+#     brings in political and other crackdowns.
+#   - Elicit's keyword search has no wildcards, so singular and plural forms
+#     are written out.
+#   - "High crime neighborhood" was added by the author on 15 November 2026.
+#     It is not one of the review's terms. Claude added its plural.
+#   - The years are limited to 2010 to 2020, as in criterion 5. Each year is
+#     named, because a range written as year:[2010 TO 2020] was found on
+#     14 November to leave out both 2010 and 2020.
+# =============================================================================
+x-q2-question: &q2_question >-
+  What is the effect of policing specific high-crime areas on overall crime?
+
+x-q2-search: &q2_search >-
+  (((title:"hot spot" OR title:"hot spots" OR title:hotspot OR title:hotspots
+  OR title:"crime place" OR title:"crime places" OR title:"crime cluster" OR title:"crime clusters"
+  OR title:"high crime area" OR title:"high crime areas" OR title:"high crime location"
+  OR title:"high crime neighborhood" OR title:"high crime neighborhoods"
+  OR title:"high crime locations" OR title:crackdown OR title:crackdowns)
+  AND (police OR policing))
+  OR title:"crime displacement" OR title:"place-oriented intervention"
+  OR title:"place-oriented interventions" OR title:"targeted policing" OR title:"directed patrol"
+  OR title:"directed patrols" OR title:"enforcement swamping")
+  AND (year:2010 OR year:2011 OR year:2012 OR year:2013 OR year:2014 OR year:2015 OR year:2016
+  OR year:2017 OR year:2018 OR year:2019 OR year:2020)
+
+x-q2-criteria: &q2_criteria
+  - name: Police-led intervention
+    instructions: >-
+      The study evaluates a crime control intervention led by the police, such as directed
+      patrol, heightened traffic enforcement, problem-oriented policing, or actively monitored
+      CCTV and licence plate readers used to increase police presence. Exclude interventions led
+      by other agencies or by community groups.
+  - name: Unit of analysis
+    instructions: >-
+      The intervention is focused on crime hot spots or high-activity crime places. These are
+      small units: single locations such as a store or an apartment building, clusters of
+      addresses, street blocks, street segments or intersections. Include evaluations that
+      compare larger areas, such as police beats or census tracts, if the program was clearly
+      focused on specific places within them.
+  - name: Comparison with routine policing
+    instructions: >-
+      Include only studies that are a randomized experiment or a quasi-experiment that compares places receiving
+      the intervention with places that received routine police service. Exclude studies without
+      comparison places.
+  - name: Recorded crime outcome
+    instructions: >-
+      The study measures the effect of the intervention on officially recorded crime at places,
+      using data such as crime incident reports, citizen emergency calls for service or arrests.
+      Exclude studies that report only perceptions, such as fear of crime or satisfaction with
+      the police.
+  - name: Date
+    instructions: >-
+      The study was published between 2010 and 2020.
+  - name: Setting
+    instructions: >-
+      The study was conducted in the United States.
+
+
+# =============================================================================
+# QUESTION 3. The PSA test for prostate cancer screening.
+#
+# The question restates the objective of Franco, Hwang, Jung, Vaimberg, Ilic,
+# Cleves and Dahm (2026), "Prostate-specific antigen (PSA) test for prostate
+# cancer screening", Cochrane Database of Systematic Reviews, Issue 5,
+# CD004720. The criteria follow its section "Criteria for considering studies
+# for this review". The review does not use outcomes as an eligibility
+# criterion, so there is no outcome criterion here.
+#
+# Where the criteria differ from the review:
+#   - In criterion 1, "or reports results from one" and the list of designs
+#     to exclude other than cross-over and pseudo-randomised trials were added
+#     by Claude.
+#   - Criterion 5 limits the dates to 2005 to 2025, and the search starts in
+#     2005, as the author set them on 14 and 15 November. The review searched
+#     from the start of each database.
+#
+# The search is PubMed only: prostate cancer, screening, the PSA test, and
+# records PubMed labels as randomised controlled trials, from 2005 to
+# 19 November 2025, the date of the review's last search. PubMed returned
+# 342 results for it on 15 November 2026. (Run from 1900, it returned 437 on
+# 13 November, and Elicit returned the same 437 twice that evening.)
+# =============================================================================
+x-q3-question: &q3_question >-
+  What are the effects of screening for prostate cancer with the prostate-specific antigen (PSA)
+  test, compared to no screening, in men with no prior diagnosis of prostate cancer?
+
+x-q3-search: &q3_search >-
+  ("Prostatic Neoplasms"[mh] OR "prostate cancer"[tiab] OR "prostatic cancer"[tiab]
+  OR "prostate carcinoma"[tiab])
+  AND ("Mass Screening"[mh] OR "Early Detection of Cancer"[mh] OR screen*[tiab])
+  AND ("prostate-specific antigen"[tiab] OR "prostate specific antigen"[tiab] OR PSA[tiab]
+  OR "Prostate-Specific Antigen"[mh])
+  AND randomized controlled trial[pt]
+  AND 2005:2025/11/19[dp]
+
+x-q3-criteria: &q3_criteria
+  - name: Randomised trial
+    instructions: >-
+      The study is a randomized controlled trial, including cluster-randomised trials, or
+      reports results from one. Exclude cross-over trials, pseudo-randomised trials,
+      observational studies, modelling studies, literature reviews and commentaries.
+  - name: Men without a prostate cancer diagnosis
+    instructions: >-
+      The participants are men with no previous diagnosis of or treatment for prostate cancer,
+      of any age or ethnicity, with or without lower urinary tract symptoms.
+  - name: Screening with the PSA test
+    instructions: >-
+      The intervention is screening for prostate cancer with the prostate-specific antigen (PSA)
+      test, alone or combined with digital rectal examination or other markers such as
+      kallikrein.
+  - name: Compared with no screening
+    instructions: >-
+      The trial compares screening with the PSA test against no screening. Exclude studies that
+      compare diagnostic or treatment options after an initial PSA test.
+  - name: Date
+    instructions: >-
+      The study was published between 2005 and 2025.
+
+
+arms:
+
+  # The request of the pilot's `fresh_marks`, with the same seed. The order of
+  # its 64 versions is therefore the same, and the versions already sent in
+  # the pilot are skipped. Unlike the pilot's batches, each batch here is
+  # balanced on the question mark.
+  q1_ageing:
+    kind: review
+    export: *export
+    versions:
+      vary: final marks
+      seed: 20261113
+      balance: question mark
+    body:
+      researchQuestion: *q1_question
+      searches:
+        - query: *q1_search
+          corpus: pubmed
+          searchMode: keyword
+          maxResults: 500
+      abstractScreening:
+        depth: thorough
+        criteria: *q1_criteria
+
+  q2_policing:
+    kind: review
+    export: *export
+    versions:
+      vary: final marks
+      seed: 20261116
+      balance: question mark
+    body:
+      researchQuestion: *q2_question
+      searches:
+        - query: *q2_search
+          corpus: elicit
+          searchMode: keyword
+          maxResults: 500
+      abstractScreening:
+        depth: thorough
+        criteria: *q2_criteria
+
+  q3_psa:
+    kind: review
+    export: *export
+    versions:
+      vary: final marks
+      seed: 20261117
+      balance: question mark
+    body:
+      researchQuestion: *q3_question
+      searches:
+        - query: *q3_search
+          corpus: pubmed
+          searchMode: keyword
+          maxResults: 500
+      abstractScreening:
+        depth: thorough
+        criteria: *q3_criteria

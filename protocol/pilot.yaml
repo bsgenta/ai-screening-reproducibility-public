@@ -1,0 +1,483 @@
+# Pilot configuration.
+#
+# Each arm is one request. A batch sends that request, unchanged, several
+# times. Nothing in a request varies between runs, so every difference in the
+# output comes from Elicit.
+#
+# The one exception is an arm with a `versions` block (added 13 November
+# 2026). Elicit replays an identical request, so such an arm sends a different
+# version of its request on each run, each differing from the others only in
+# final punctuation marks. See the arm fresh_marks at the end of this file.
+#
+# An arm marked `draft: true` will not run. The author signed off the query
+# and the criteria on 12 November 2026 by removing those marks.
+#
+# The topic follows Bernard et al. (2025), who repeated an Elicit search three
+# times in April 2023 for the umbrella review of Tannou et al. (2023). Unlike
+# their search, the requests here are not limited to review articles: the aim
+# is the ordinary systematic-review case, where the tool selects original
+# studies (changed on 12 November 2026).
+
+study: ai-screening-reproducibility
+phase: pilot
+
+limits:
+  max_runs_per_invocation: 12
+  # Review arms stop if Elicit reports more extra-usage spend than this (US dollars).
+  stop_if_extra_usage_spent_usd_above: 100
+
+timing:
+  min_request_interval_s: 1.5   # Elicit allows 100 requests per minute; this stays far below
+  pause_between_runs_s: 20
+  poll_interval_s: 45
+  max_wait_min: 120
+  export_settle_s: 60
+  export_attempts: 8
+
+# ---- pieces shared between arms -------------------------------------------
+
+x-question: &question >-
+  What is the effectiveness of smart living environments in supporting ageing in place?
+
+# A PubMed-syntax query built from two concept blocks of the reference
+# review's protocol (home technology, older adults), limited to 2005-2021.
+# It does not restrict the type of article.
+# PubMed returned 479 results for it on 12 November 2026. Run it again on
+# pubmed.ncbi.nlm.nih.gov on the day you sign it off and note the number and
+# the date. The number must stay below 500, the maxResults of every request
+# that uses this query, so that each gathers the complete list and not a
+# cut-off one.
+x-pubmed-query: &pubmed_query >-
+  ("smart home*"[tiab] OR "smart living"[tiab] OR "ambient assisted living"[tiab]
+  OR "home automation"[tiab] OR domotic*[tiab] OR "intelligent home*"[tiab]
+  OR "smart environment*"[tiab])
+  AND (aged[mh] OR "older adult*"[tiab] OR "older people"[tiab] OR elderly[tiab]
+  OR senior*[tiab] OR "aging in place"[tiab] OR "ageing in place"[tiab])
+  AND 2005:2021[dp]
+
+# Screening criteria for original studies. They ask of original studies
+# what the reference review's published protocol (Tannou et al., BMJ Open
+# 2022, Box 2) asked of reviews. Read each one and edit it until you would
+# defend it in the paper. Elicit excludes a paper that fails any single
+# criterion. To put no limit at all on the type of article, delete the first
+# criterion.
+# The marks that begin with & (for example &c_original) give each criterion a
+# name, so that the probes further down can reuse it word for word. They are
+# not sent to Elicit.
+x-criteria: &criteria
+  - &c_original
+    name: Original study
+    instructions: >-
+      Include original studies that report data collected from or about human participants,
+      whatever the design (for example randomised trials, non-randomised comparisons, cohort
+      studies, before-and-after studies, pilot and feasibility studies, qualitative studies).
+      Exclude literature reviews of any kind, study protocols, editorials, commentaries, and
+      technical papers that report no data from participants.
+  - &c_older_adults
+    name: Older adults living at home
+    instructions: >-
+      The study concerns adults aged 65 or over who live in their own homes in the community.
+      Exclude studies conducted only in nursing homes, hospitals or other care institutions.
+  - &c_unobtrusive
+    name: Unobtrusive smart living environment
+    instructions: >-
+      The study evaluates sensor-based home technology that monitors everyday behaviour without
+      the person having to wear or operate a device, and that shares information with the person
+      or with caregivers. Exclude studies of wearables, smartphones or camera-based systems only,
+      and studies limited to medical monitoring of one disease such as diabetes or
+      cardiovascular disease.
+  - &c_effectiveness
+    name: Assesses effectiveness
+    instructions: >-
+      The study assesses how effective the technology is in supporting older adults to remain
+      at home, through health, functional, safety or caregiver outcomes. Exclude studies that
+      address only acceptability or ethics.
+  - &c_language_date
+    name: Language and date
+    instructions: >-
+      The study is written in English or French and was published between 2005 and 2021.
+
+# ---- probes (added 12 November 2026) ----------------------------------------
+#
+# The first batches showed that Elicit answers an identical request with an
+# identical result, down to the wording of its reasoning, and much faster the
+# second time. It appears to store its judgments and replay them. The three
+# variants below ask the same thing in text Elicit has not seen, to find out
+# whether it then judges afresh and how much the included set moves.
+#
+# Criterion names are unchanged, so the result files have the same columns.
+
+# Same words as the criteria above. Only the final full stop of each
+# instruction is removed.
+x-criteria-punctuation: &criteria_punctuation
+  - name: Original study
+    instructions: >-
+      Include original studies that report data collected from or about human participants,
+      whatever the design (for example randomised trials, non-randomised comparisons, cohort
+      studies, before-and-after studies, pilot and feasibility studies, qualitative studies).
+      Exclude literature reviews of any kind, study protocols, editorials, commentaries, and
+      technical papers that report no data from participants
+  - name: Older adults living at home
+    instructions: >-
+      The study concerns adults aged 65 or over who live in their own homes in the community.
+      Exclude studies conducted only in nursing homes, hospitals or other care institutions
+  - name: Unobtrusive smart living environment
+    instructions: >-
+      The study evaluates sensor-based home technology that monitors everyday behaviour without
+      the person having to wear or operate a device, and that shares information with the person
+      or with caregivers. Exclude studies of wearables, smartphones or camera-based systems only,
+      and studies limited to medical monitoring of one disease such as diabetes or
+      cardiovascular disease
+  - name: Assesses effectiveness
+    instructions: >-
+      The study assesses how effective the technology is in supporting older adults to remain
+      at home, through health, functional, safety or caregiver outcomes. Exclude studies that
+      address only acceptability or ethics
+  - name: Language and date
+    instructions: >-
+      The study is written in English or French and was published between 2005 and 2021
+
+# Same meaning, with a few words in each instruction swapped for equivalents.
+x-criteria-reworded-1: &criteria_reworded_1
+  - name: Original study
+    instructions: >-
+      Include original studies reporting data gathered from or about human participants,
+      regardless of design (such as randomised trials, non-randomised comparisons, cohort
+      studies, before-and-after studies, pilot and feasibility studies, qualitative studies).
+      Exclude all kinds of literature review, study protocols, editorials, commentaries, and
+      technical papers reporting no data from participants.
+  - name: Older adults living at home
+    instructions: >-
+      The study is about adults aged 65 or older living in their own homes in the community.
+      Exclude studies carried out only in nursing homes, hospitals or other care institutions.
+  - name: Unobtrusive smart living environment
+    instructions: >-
+      The study evaluates sensor-based technology in the home that monitors daily behaviour
+      without the person needing to wear or operate a device, and that shares information with
+      the person or with caregivers. Exclude studies of only wearables, smartphones or
+      camera-based systems, and studies restricted to medical monitoring of a single disease
+      such as diabetes or cardiovascular disease.
+  - name: Assesses effectiveness
+    instructions: >-
+      The study assesses how well the technology works in helping older adults to stay at home,
+      through health, functional, safety or caregiver outcomes. Exclude studies addressing only
+      acceptability or ethics.
+  - name: Language and date
+    instructions: >-
+      The study is in English or French and was published from 2005 to 2021.
+
+# Same meaning again, with a different handful of words swapped.
+x-criteria-reworded-2: &criteria_reworded_2
+  - name: Original study
+    instructions: >-
+      Include original studies that present data collected from or about human participants,
+      of any design (for instance randomised trials, non-randomised comparisons, cohort
+      studies, before-and-after studies, pilot and feasibility studies, qualitative studies).
+      Exclude literature reviews of every kind, study protocols, editorials, commentaries, and
+      technical papers which report no participant data.
+  - name: Older adults living at home
+    instructions: >-
+      The study concerns people aged 65 or over who live at home in the community.
+      Exclude studies done only in nursing homes, hospitals or other care institutions.
+  - name: Unobtrusive smart living environment
+    instructions: >-
+      The study evaluates sensor-based home technology which monitors everyday behaviour with
+      no need for the person to wear or operate a device, and which shares information with the
+      person or their caregivers. Exclude studies of wearables, smartphones or camera-based
+      systems alone, and studies limited to medical monitoring of one disease, for example
+      diabetes or cardiovascular disease.
+  - name: Assesses effectiveness
+    instructions: >-
+      The study assesses the effectiveness of the technology in supporting older adults to
+      remain at home, via health, functional, safety or caregiver outcomes. Exclude studies
+      that deal only with acceptability or ethics.
+  - name: Language and date
+    instructions: >-
+      The study is written in English or in French and was published between 2005 and 2021
+      inclusive.
+
+# ---- second round of probes (added 12 November 2026) -----------------------
+#
+# The first round showed two things. Elicit judges afresh when the text of
+# the criteria changes, and two fresh judgments of the same request share
+# only about two thirds of their included papers. This round asks what
+# Elicit's stored answers are attached to. Each probe is
+# review_keyword_thorough with one thing changed, so its result shows
+# whether that one thing makes Elicit judge afresh.
+
+# The question without its question mark.
+x-question-no-mark: &question_no_mark >-
+  What is the effectiveness of smart living environments in supporting ageing in place
+
+# The original criteria. Only the last differs: its final full stop is removed.
+x-criteria-one-changed: &criteria_one_changed
+  - *c_original
+  - *c_older_adults
+  - *c_unobtrusive
+  - *c_effectiveness
+  - name: Language and date
+    instructions: >-
+      The study is written in English or French and was published between 2005 and 2021
+
+# The original criteria, word for word, in the reverse order.
+x-criteria-reversed: &criteria_reversed
+  - *c_language_date
+  - *c_effectiveness
+  - *c_unobtrusive
+  - *c_older_adults
+  - *c_original
+
+# How to read Elicit's result files. Pinned on 12 November 2026 from the
+# first real screening run. These settings tell the scripts which columns to
+# read. They are not part of any request.
+x-export: &export
+  columns:
+    decision: Screening judgement
+    score: "Relevance rating (0-5)"
+    elicit_id: Paper ID
+    doi: DOI
+    title: Title
+    year: Year
+  decision_map:
+    Include: 1
+    Exclude: 0
+  candidate_columns:
+    elicit_id: Paper ID
+    doi: DOI
+    title: Title
+    year: Year
+
+# ---- arms ------------------------------------------------------------------
+
+arms:
+
+  # Search by question: the review question typed into Elicit's semantic
+  # search, limited to 2005-2021, with no limit on the type of article.
+  search_semantic:
+    kind: search
+    body:
+      query: *question
+      corpus: elicit
+      searchMode: semantic
+      maxResults: 500          # the most a search returns on the Scale plan
+      filters:
+        minYear: 2005
+        maxYear: 2021
+
+  # Control: a Boolean query on PubMed. Elicit describes keyword search as
+  # fully reproducible, and the result can be checked against PubMed itself.
+  # The Scale plan returns up to 500 results from a search, which is enough
+  # for the complete list.
+  search_keyword:
+    kind: search
+    body:
+      query: *pubmed_query
+      corpus: pubmed
+      searchMode: keyword
+      maxResults: 500
+
+  # Screening with a fixed candidate set: the same keyword search feeds
+  # abstract screening against typed criteria. This is the fixed-pool setting
+  # of the paper's formal definition.
+  review_keyword_thorough:
+    kind: review
+    export: *export
+    body:
+      researchQuestion: *question
+      searches:
+        - query: *pubmed_query
+          corpus: pubmed
+          searchMode: keyword
+          maxResults: 500
+      abstractScreening:
+        depth: thorough
+        criteria: *criteria
+
+  # The same, at Elicit's faster and cheaper screening depth.
+  review_keyword_fast:
+    kind: review
+    export: *export
+    body:
+      researchQuestion: *question
+      searches:
+        - query: *pubmed_query
+          corpus: pubmed
+          searchMode: keyword
+          maxResults: 500
+      abstractScreening:
+        depth: fast
+        criteria: *criteria
+
+  # End to end, as a user would run it: semantic search, then screening.
+  # The review endpoint has no search filters, so the criteria carry the
+  # limit on year.
+  review_semantic_thorough:
+    kind: review
+    export: *export
+    body:
+      researchQuestion: *question
+      searches:
+        - query: *question
+          corpus: elicit
+          searchMode: semantic
+          maxResults: 200
+      abstractScreening:
+        depth: thorough
+        criteria: *criteria
+
+  # ---- probes: review_keyword_thorough with the criteria text varied ----
+
+  # Identical words; the final full stop of each instruction removed.
+  probe_punctuation:
+    kind: review
+    export: *export
+    body:
+      researchQuestion: *question
+      searches:
+        - query: *pubmed_query
+          corpus: pubmed
+          searchMode: keyword
+          maxResults: 500
+      abstractScreening:
+        depth: thorough
+        criteria: *criteria_punctuation
+
+  # A few words in each instruction swapped for equivalents.
+  probe_reworded_1:
+    kind: review
+    export: *export
+    body:
+      researchQuestion: *question
+      searches:
+        - query: *pubmed_query
+          corpus: pubmed
+          searchMode: keyword
+          maxResults: 500
+      abstractScreening:
+        depth: thorough
+        criteria: *criteria_reworded_1
+
+  # A different handful of words swapped for equivalents.
+  probe_reworded_2:
+    kind: review
+    export: *export
+    body:
+      researchQuestion: *question
+      searches:
+        - query: *pubmed_query
+          corpus: pubmed
+          searchMode: keyword
+          maxResults: 500
+      abstractScreening:
+        depth: thorough
+        criteria: *criteria_reworded_2
+
+  # ---- second round of probes: review_keyword_thorough with one thing changed ----
+
+  # A title is added. The question, the search and the criteria are untouched.
+  probe_title:
+    kind: review
+    export: *export
+    body:
+      title: Title probe 1
+      researchQuestion: *question
+      searches:
+        - query: *pubmed_query
+          corpus: pubmed
+          searchMode: keyword
+          maxResults: 500
+      abstractScreening:
+        depth: thorough
+        criteria: *criteria
+
+  # A line of protocol details is added. Elicit's documentation says this field is
+  # used when Elicit writes criteria, extraction columns or a report. These
+  # requests ask for none of those.
+  probe_details:
+    kind: review
+    export: *export
+    body:
+      protocolDetails: Details probe 1
+      researchQuestion: *question
+      searches:
+        - query: *pubmed_query
+          corpus: pubmed
+          searchMode: keyword
+          maxResults: 500
+      abstractScreening:
+        depth: thorough
+        criteria: *criteria
+
+  # The question loses its question mark. The criteria are untouched.
+  probe_question:
+    kind: review
+    export: *export
+    body:
+      researchQuestion: *question_no_mark
+      searches:
+        - query: *pubmed_query
+          corpus: pubmed
+          searchMode: keyword
+          maxResults: 500
+      abstractScreening:
+        depth: thorough
+        criteria: *criteria
+
+  # One criterion of the five loses its final full stop. The other four are untouched.
+  probe_one_criterion:
+    kind: review
+    export: *export
+    body:
+      researchQuestion: *question
+      searches:
+        - query: *pubmed_query
+          corpus: pubmed
+          searchMode: keyword
+          maxResults: 500
+      abstractScreening:
+        depth: thorough
+        criteria: *criteria_one_changed
+
+  # The five criteria, word for word, in the reverse order.
+  probe_order:
+    kind: review
+    export: *export
+    body:
+      researchQuestion: *question
+      searches:
+        - query: *pubmed_query
+          corpus: pubmed
+          searchMode: keyword
+          maxResults: 500
+      abstractScreening:
+        depth: thorough
+        criteria: *criteria_reversed
+
+  # ---- fresh judgments (added 13 November 2026) -------------------------------
+  #
+  # The request of review_keyword_thorough, sent as a different version on
+  # each run so that Elicit judges it afresh every time. No word changes. A
+  # version keeps or drops the final punctuation mark of the question and of
+  # each of the five criteria, which gives 64 versions. Four of them were
+  # sent on 12 November (the original and three probes) and are skipped.
+  #
+  # The seed fixes the order in which the versions are used. A batch takes
+  # the next ones in that order that have never been sent. To see which:
+  #
+  #     python scripts/01_run_batch.py --arm fresh_marks --runs 10 --label fresh-A --dry-run
+  fresh_marks:
+    kind: review
+    export: *export
+    versions:
+      vary: final marks
+      seed: 20261113
+    body:
+      researchQuestion: *question
+      searches:
+        - query: *pubmed_query
+          corpus: pubmed
+          searchMode: keyword
+          maxResults: 500
+      abstractScreening:
+        depth: thorough
+        criteria: *criteria

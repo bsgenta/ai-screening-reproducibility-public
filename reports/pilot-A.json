@@ -1,0 +1,90 @@
+[
+  {
+    "arm": "review_keyword_thorough",
+    "batches": [
+      {
+        "label": "pilot-A",
+        "arm": "review_keyword_thorough",
+        "runs_completed": 6,
+        "runs_attempted": 6,
+        "size_min": 86,
+        "size_median": 86.0,
+        "size_max": 86,
+        "papers_ever_included": 86,
+        "papers_in_every_run": 86,
+        "within_jaccard": 1.0,
+        "pairwise_overlap": 1.0,
+        "all_runs_identical": true,
+        "frequency_profile": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 86
+        },
+        "duration_s_median": 112.25,
+        "usage_pct_per_run": 1.0
+      }
+    ],
+    "candidates": [
+      {
+        "label": "pilot-A",
+        "arm": "review_keyword_thorough",
+        "runs_completed": 6,
+        "runs_attempted": 6,
+        "size_min": 479,
+        "size_median": 479.0,
+        "size_max": 479,
+        "papers_ever_included": 479,
+        "papers_in_every_run": 479,
+        "within_jaccard": 1.0,
+        "pairwise_overlap": 1.0,
+        "all_runs_identical": true,
+        "frequency_profile": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 479
+        },
+        "duration_s_median": 112.25,
+        "usage_pct_per_run": 1.0
+      }
+    ]
+  },
+  {
+    "arm": "search_semantic",
+    "batches": [
+      {
+        "label": "pilot-A",
+        "arm": "search_semantic",
+        "runs_completed": 10,
+        "runs_attempted": 10,
+        "size_min": 500,
+        "size_median": 500.0,
+        "size_max": 500,
+        "papers_ever_included": 500,
+        "papers_in_every_run": 500,
+        "within_jaccard": 1.0,
+        "pairwise_overlap": 1.0,
+        "all_runs_identical": true,
+        "frequency_profile": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 500
+        },
+        "duration_s_median": 2.1,
+        "usage_pct_per_run": 0.0
+      }
+    ]
+  }
+]

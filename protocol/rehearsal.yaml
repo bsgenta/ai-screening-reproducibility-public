@@ -1,0 +1,87 @@
+# Configuration for scripts/rehearse.py. It is only ever used with the local
+# stand-in (screenrepro/mock_server.py). Queries and criteria are invented.
+study: ai-screening-reproducibility
+phase: rehearsal
+
+limits:
+  max_runs_per_invocation: 30
+
+timing:
+  min_request_interval_s: 0
+  pause_between_runs_s: 0
+  poll_interval_s: 0.02
+  max_wait_min: 1
+  export_settle_s: 0.02
+  export_attempts: 5
+
+arms:
+  search_keyword:
+    kind: search
+    body:
+      query: invented keyword query
+      corpus: pubmed
+      searchMode: keyword
+      maxResults: 300
+
+  search_semantic:
+    kind: search
+    body:
+      query: invented research question
+      corpus: elicit
+      searchMode: semantic
+      maxResults: 300
+
+  review_keyword:
+    kind: review
+    body:
+      researchQuestion: invented research question
+      searches:
+        - query: invented keyword query
+          corpus: pubmed
+          searchMode: keyword
+          maxResults: 300
+      abstractScreening:
+        depth: thorough
+        criteria:
+          - name: Invented criterion
+            instructions: Invented instructions.
+    export:
+      columns:
+        decision: Screening decision
+        score: Screening score
+        doi: DOI
+        title: Title
+        year: Year
+
+  # The same kind of review, sent as a different version on each run. A
+  # version keeps or drops the final mark of the question and of each
+  # criterion, so one question and three criteria give 16 versions.
+  fresh_marks:
+    kind: review
+    versions:
+      vary: final marks
+      seed: 1
+    body:
+      researchQuestion: Does the invented thing work?
+      searches:
+        - query: invented keyword query
+          corpus: pubmed
+          searchMode: keyword
+          maxResults: 300
+      abstractScreening:
+        depth: thorough
+        criteria:
+          - name: First invented criterion
+            instructions: Invented instructions, one.
+          - name: Second invented criterion
+            instructions: Invented instructions, two.
+          - name: Third invented criterion
+            instructions: Invented instructions, three.
+    export:
+      columns:
+        decision: Screening decision
+        score: Screening score
+        doi: DOI
+        title: Title
+        year: Year
+

@@ -1,0 +1,157 @@
+# Test searches for the two new questions of the main study.
+#
+# These are searches only. They screen nothing, take a few seconds each and
+# use none of the monthly allowance. Their purpose is to see how many papers
+# each search brings in, and whether the same search returns the same list
+# twice, before any request is fixed for the main study.
+#
+# Run every one of them twice:
+#
+#     for a in q3_pubmed q2_index_all q2_index_title q2_index_years q2_semantic; do python scripts/01_run_batch.py --config protocol/search_tests.yaml --arm $a --runs 2 --label search-test; done
+#
+# A search that Elicit rejects is recorded as failed and the next one runs.
+# 500 is the most a single search returns on the Scale plan, so a result of
+# exactly 500 means "500 or more".
+
+study: ai-screening-reproducibility
+phase: pilot
+
+limits:
+  max_runs_per_invocation: 12
+
+timing:
+  min_request_interval_s: 1.5
+  pause_between_runs_s: 5
+
+arms:
+
+  # ---- Question 3: PSA screening (Franco et al., Cochrane 2026) ---------------
+  # PubMed only. Prostate cancer, screening, the PSA test, and records that
+  # PubMed labels as randomised controlled trials, up to the review's last
+  # search on 19 November 2025. PubMed returned 437 results for this query on
+  # 13 November 2026.
+  q3_pubmed:
+    kind: search
+    body:
+      query: >-
+        ("Prostatic Neoplasms"[mh] OR "prostate cancer"[tiab] OR "prostatic cancer"[tiab]
+        OR "prostate carcinoma"[tiab])
+        AND ("Mass Screening"[mh] OR "Early Detection of Cancer"[mh] OR screen*[tiab])
+        AND ("prostate-specific antigen"[tiab] OR "prostate specific antigen"[tiab] OR PSA[tiab]
+        OR "Prostate-Specific Antigen"[mh])
+        AND randomized controlled trial[pt]
+        AND 1900:2025/11/19[dp]
+      corpus: pubmed
+      searchMode: keyword
+      maxResults: 500
+
+  # ---- Question 2: hot spots policing (Braga et al., 2019) --------------------
+  # Elicit's whole collection, searched by keyword. The terms are the eleven
+  # search terms the review reports, with two adjustments. Elicit's keyword
+  # search has no wildcards, so singular and plural forms are written out.
+  # "Crackdowns" is tied to police or policing, because on its own it brings
+  # in political and other crackdowns in a collection that is not limited to
+  # criminal justice.
+  q2_index_all:
+    kind: search
+    body:
+      query: >-
+        (("hot spot" OR "hot spots" OR hotspot OR hotspots OR "crime place" OR "crime places"
+        OR "crime cluster" OR "crime clusters" OR "high crime area" OR "high crime areas"
+        OR "high crime location" OR "high crime locations" OR crackdown OR crackdowns)
+        AND (police OR policing))
+        OR "crime displacement" OR "place-oriented intervention" OR "place-oriented interventions"
+        OR "targeted policing" OR "directed patrol" OR "directed patrols" OR "enforcement swamping"
+      corpus: elicit
+      searchMode: keyword
+      maxResults: 500
+
+  # The same idea, narrower: the place terms must be in the title.
+  q2_index_title:
+    kind: search
+    body:
+      query: >-
+        ((title:"hot spot" OR title:"hot spots" OR title:hotspot OR title:hotspots
+        OR title:"crime place" OR title:"crime places" OR title:"high crime area"
+        OR title:"high crime areas" OR title:crackdown OR title:crackdowns)
+        AND (police OR policing))
+        OR title:"crime displacement" OR title:"targeted policing" OR title:"directed patrol"
+        OR title:"directed patrols"
+      corpus: elicit
+      searchMode: keyword
+      maxResults: 500
+
+  # The first query again, limited to 2010-2020. Elicit's help pages do not
+  # say how to limit a keyword search by year, so this syntax is a guess and
+  # may be rejected.
+  q2_index_years:
+    kind: search
+    body:
+      query: >-
+        ((("hot spot" OR "hot spots" OR hotspot OR hotspots OR "crime place" OR "crime places"
+        OR "crime cluster" OR "crime clusters" OR "high crime area" OR "high crime areas"
+        OR "high crime location" OR "high crime locations" OR crackdown OR crackdowns)
+        AND (police OR policing))
+        OR "crime displacement" OR "place-oriented intervention" OR "place-oriented interventions"
+        OR "targeted policing" OR "directed patrol" OR "directed patrols" OR "enforcement swamping")
+        AND year:[2010 TO 2020]
+      corpus: elicit
+      searchMode: keyword
+      maxResults: 500
+
+  # For comparison: Elicit's ordinary search by meaning, given the question.
+  # It returns the 500 papers it ranks highest.
+  q2_semantic:
+    kind: search
+    body:
+      query: What is the effect of policing specific high-crime areas on overall crime?
+      corpus: elicit
+      searchMode: semantic
+      maxResults: 500
+
+  # ---- Question 2: the search as it now stands in protocol/main.yaml ----------
+  # Added on 14 November 2026 after the counting test, and corrected on
+  # 15 November: written as year:[2010 TO 2020], the range left out 2010 and
+  # 2020 and the search brought in 293 papers. Each year is now named. It
+  # should bring in about 350 papers. If it brings in 500, the list has been
+  # cut off. On 15 November the author added "high crime neighborhood".
+  #
+  #     python scripts/01_run_batch.py --config protocol/search_tests.yaml --arm q2_final --runs 2 --label search-test
+  q2_final:
+    kind: search
+    body:
+      query: >-
+        (((title:"hot spot" OR title:"hot spots" OR title:hotspot OR title:hotspots
+        OR title:"crime place" OR title:"crime places" OR title:"crime cluster" OR title:"crime clusters"
+        OR title:"high crime area" OR title:"high crime areas" OR title:"high crime location"
+        OR title:"high crime neighborhood" OR title:"high crime neighborhoods"
+        OR title:"high crime locations" OR title:crackdown OR title:crackdowns)
+        AND (police OR policing))
+        OR title:"crime displacement" OR title:"place-oriented intervention"
+        OR title:"place-oriented interventions" OR title:"targeted policing" OR title:"directed patrol"
+        OR title:"directed patrols" OR title:"enforcement swamping")
+        AND (year:2010 OR year:2011 OR year:2012 OR year:2013 OR year:2014 OR year:2015 OR year:2016
+        OR year:2017 OR year:2018 OR year:2019 OR year:2020)
+      corpus: elicit
+      searchMode: keyword
+      maxResults: 500
+
+  # ---- Question 3: the search as it now stands in protocol/main.yaml ----------
+  # Added on 15 November 2026, after the author limited the search to 2005
+  # onwards. PubMed returned 342 results for it that day.
+  #
+  #     python scripts/01_run_batch.py --config protocol/search_tests.yaml --arm q3_final --runs 2 --label search-test
+  q3_final:
+    kind: search
+    body:
+      query: >-
+        ("Prostatic Neoplasms"[mh] OR "prostate cancer"[tiab] OR "prostatic cancer"[tiab]
+        OR "prostate carcinoma"[tiab])
+        AND ("Mass Screening"[mh] OR "Early Detection of Cancer"[mh] OR screen*[tiab])
+        AND ("prostate-specific antigen"[tiab] OR "prostate specific antigen"[tiab] OR PSA[tiab]
+        OR "Prostate-Specific Antigen"[mh])
+        AND randomized controlled trial[pt]
+        AND 2005:2025/11/19[dp]
+      corpus: pubmed
+      searchMode: keyword
+      maxResults: 500

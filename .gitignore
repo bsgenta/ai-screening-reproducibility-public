@@ -1,0 +1,15 @@
+# Secrets: the Elicit API key lives here and must never be committed
+.env
+
+# Raw Elicit outputs (may contain abstracts) and the title lookup stay local
+data/raw/
+data/private/
+
+# Rehearsal output is invented data and is recreated on every run
+rehearsal_output/
+
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.DS_Store
