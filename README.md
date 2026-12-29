@@ -100,4 +100,4 @@ The measure, the desiderata behind it, the review questions and the design of th
 
 ## Licence
 
-Code: MIT (see `LICENSE`). The licence for the data tables and the reports has not been set yet.
+Code: MIT (see `LICENSE`). Data tables in `data/` and reports in `reports/`: Creative Commons Attribution 4.0 International (CC BY 4.0), <https://creativecommons.org/licenses/by/4.0/>.

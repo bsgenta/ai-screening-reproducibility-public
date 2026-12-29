@@ -83,3 +83,7 @@ A record without an Elicit id, which can happen in CSV exports, is identified th
 `key_linked` keeps the looser view, in which a shared DOI or PubMed id always means the same paper. It merges duplicate records of one paper, and also merges different papers that share a DOI by mistake.
 
 The tables are rebuilt from all raw outputs each time, so a paper's key is the same in every batch.
+
+## Licence
+
+The data files in this folder and the reports in `reports/` are under the Creative Commons Attribution 4.0 International licence (CC BY 4.0): <https://creativecommons.org/licenses/by/4.0/>.

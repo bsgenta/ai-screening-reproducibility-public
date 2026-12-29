@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this code or these data, please cite them as given here."
+type: software
+title: "Reproducibility of AI screening tools: code, protocol and data"
+abstract: >-
+  Code, protocol, data tables and reports of a preregistered study of how
+  reproducible the output of an AI literature-screening tool is over time.
+  The tool studied is Elicit. Three review questions were each sent ten times
+  in each of two periods ten days apart (16 and 26 November 2026). Agreement
+  between two batches of runs is measured with REP, the weighted Jaccard index
+  of the papers' inclusion frequencies. The data tables hold paper identifiers
+  and the include or exclude decision of every run, for the pilot and for the
+  main study. Elicit's raw outputs, which can contain abstracts, are not
+  included. The registered plan is at https://osf.io/k64wq. Code: MIT licence.
+  Data tables and reports: CC BY 4.0.
+authors:
+  - family-names: Genta
+    given-names: Benjamin Santos
+    affiliation: New York University
+    orcid: "https://orcid.org/0009-0008-4897-1822"
+keywords:
+  - systematic reviews
+  - literature screening
+  - AI screening tools
+  - reproducibility
+  - weighted Jaccard index
+  - Elicit
+license: MIT
+repository-code: "https://github.com/bsgenta/ai-screening-reproducibility-public"
